@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.log
+*.tmp
+*.DS_Store
+.env
+.venv/
+.env.local
+.vscode/
+.idea/
+
+# Project data outputs
+/data/bronze/
+/data/silver/
+/data/gold/
+
+# Local scratch
+_tmp_readme.txt
