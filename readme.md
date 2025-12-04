@@ -14,12 +14,12 @@ The final dataset includes at least 100 companies (up to 200 by default) and the
 
 ## 1. Data Sources
 
-### 1.1 Wikipedia — List of S&P 500 companies
+### 1.1 Wikipedia :- List of S&P 500 companies
 - URL: `https://en.wikipedia.org/wiki/List_of_S%26P_500_companies`
 - Contains: ticker `Symbol`, `Security` (company name), `GICS Sector`, `GICS Sub-Industry`, `Headquarters Location`, `CIK`.
 - License: CC BY-SA 3.0 and GFDL (per Wikipedia). Attribution: the page “List of S&P 500 companies” under the above URL.
 
-### 1.2 SEC EDGAR — CompanyFacts API
+### 1.2 SEC EDGAR :- CompanyFacts API
 - Base: `https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json`
 - Provides XBRL-tagged financial statement facts as JSON, one file per CIK.
 - Metrics used: revenue, net income, total assets, cash from operations (USD), plus derived KPIs in gold.
@@ -49,12 +49,12 @@ The final dataset includes at least 100 companies (up to 200 by default) and the
 
 ## 3. How the Pipeline Works
 
-### Step 1 — Extract S&P 500 from Wikipedia (Bronze)
+### Step 1 :- Extract S&P 500 from Wikipedia (Bronze)
 - Module: `src/extract/wiki_extract.py`
 - Uses `requests` + `pandas.read_html` with a custom User-Agent to fetch and parse the S&P 500 table.
 - Saves to `data/bronze/sp500_wikipedia_raw.csv`.
 
-### Step 2 — Clean S&P 500 table (Silver)
+### Step 2 :- Clean S&P 500 table (Silver)
 - Module: `src/clean/wiki_clean.py`
 - Standardizes column names to snake_case.
 - Keeps and renames core fields:
@@ -68,14 +68,14 @@ The final dataset includes at least 100 companies (up to 200 by default) and the
 - Derives `country` from `hq_location` (US states and state names mapped to “United States”; otherwise last token is treated as country).
 - Saves to `data/silver/companies_metadata_clean.csv`.
 
-### Step 3 — Download SEC CompanyFacts JSON (Bronze)
+### Step 3 :- Download SEC CompanyFacts JSON (Bronze)
 - Module: `src/extract/sec_extract.py`
 - For each CIK from the cleaned companies table:
   - Zero-pads to 10 digits.
   - Requests `https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json` with a polite delay.
   - Saves to `data/bronze/sec_companyfacts/CIK##########.json` (skips if already present).
 
-### Step 4 — Parse SEC CompanyFacts (Silver)
+### Step 4 :- Parse SEC CompanyFacts (Silver)
 - Module: `src/clean/sec_clean.py`
 - Iterates JSON files in `data/bronze/sec_companyfacts`.
 - For each company:
@@ -88,7 +88,7 @@ The final dataset includes at least 100 companies (up to 200 by default) and the
   - Keeps the latest fact per year by end date.
   - Outputs rows to `data/silver/company_financials_clean.csv`.
 
-### Step 5 — Build Gold Dataset
+### Step 5 :- Build Gold Dataset
 - Module: `src/transform/build_gold.py`
 - Loads silver companies and financials; deduplicates companies by CIK; inner-joins on CIK.
 - Keeps latest `n_latest_years` per company (default 3).
